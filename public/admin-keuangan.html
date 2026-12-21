@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iuran &amp; Kas Klub — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/finance.css">
+</head>
+<body data-role="admin" data-page="keuangan">
+  <main class="app-main">
+    <div class="page-head">
+      <div class="titles">
+        <h1 class="h1">Iuran &amp; Kas Klub</h1>
+        <p class="sub">Ringkasan kas dan tagihan iuran</p>
+      </div>
+      <button type="button" class="btn-add" id="add-cash"><span class="icon" data-icon="add"></span>Catat Kas</button>
+    </div>
+
+    <section class="summary-card" aria-label="Ringkasan kas">
+      <div class="stack" style="gap:4px">
+        <span class="cap">Saldo Kas Aktif</span>
+        <span class="big" id="saldo">Rp 0</span>
+      </div>
+      <div class="split">
+        <div><span class="cap">Pemasukan</span><b id="inc">+Rp 0</b></div>
+        <div><span class="cap">Pengeluaran</span><b id="exp">-Rp 0</b></div>
+      </div>
+    </section>
+
+    <div data-tabs id="fin-tabs">
+      <div class="tabs-list" role="tablist" aria-label="Keuangan klub">
+        <button type="button" class="tab" data-tab="tagihan">Tagihan Iuran</button>
+        <button type="button" class="tab" data-tab="kas">Arus Kas</button>
+      </div>
+      <section class="tab-panel" data-panel="tagihan">
+        <div class="status-break" id="breakdown"></div>
+        <div class="bill-list" id="bill-list"></div>
+      </section>
+      <section class="tab-panel" data-panel="kas" hidden>
+        <div class="list" id="ledger"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/bills.js"></script>
+  <script src="js/admin-keuangan.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/* Beranda Pelatih (Figma 1:892) */
+.hero { background: var(--navy); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #fff; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero-pill { background: #1a365d; color: #fff; padding: 4px 8px; border-radius: 9999px; font: 600 12px/16px var(--font-body); letter-spacing: .2px; }
+.hero-time { font: 500 12px/16px var(--font-mono); color: #86a0cd; }
+.hero-title { font: 700 22px/28px var(--font-head); letter-spacing: -0.15px; color: #fff; }
+.hero-sub { font-size: 13px; line-height: 18px; color: #86a0cd; }
+.hero-foot { border-top: 1px solid #1a365d; padding-top: 9px; display: flex; }
+.hero-cta { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 12px; border-radius: 10px; background: var(--accent); color: #fff; font: 600 14px/20px var(--font-body); letter-spacing: .1px; }
+.hero-cta:hover { filter: brightness(.94); }
+.team-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.team-stats .stat-mini { gap: 4px; }
+.team-stats .stat-value { font: 700 22px/28px var(--font-head); letter-spacing: -0.15px; color: var(--navy); }
+.team-stats .stat-value.is-accent { color: var(--accent); }
+.match-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.match-meta { display: flex; align-items: center; gap: 4px; margin-top: 8px; color: var(--muted); }
+.page-head .h1 { white-space: nowrap; }
+@media (min-width: 768px) {
+  .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+}

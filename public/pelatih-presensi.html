@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presensi &amp; Evaluasi — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pelatih-presensi.css">
+</head>
+<body data-role="pelatih" data-page="presensi">
+  <main class="app-main">
+    <header class="stack" style="gap:4px" id="head-presensi">
+      <h1 class="h1" id="page-title">Presensi &amp; Evaluasi</h1>
+      <p class="sub" id="page-sub">Putra U-21 • Sab, 30 Nov • GOR Garuda</p>
+    </header>
+
+    <div data-tabs id="pt-tabs">
+      <div class="tabs-list" role="tablist" aria-label="Tugas pelatih">
+        <button type="button" class="tab" data-tab="presensi">Presensi Sesi</button>
+        <button type="button" class="tab" data-tab="evaluasi">Input Evaluasi</button>
+      </div>
+
+      <section class="tab-panel" data-panel="presensi">
+        <div class="list att-list" id="att-list"></div>
+        <button type="button" class="btn btn-primary btn-block" id="save-att">Simpan Presensi Sesi</button>
+        <button type="button" class="btn btn-primary btn-block hidden" id="go-eval">Evaluasi Sesi</button>
+      </section>
+
+      <section class="tab-panel" data-panel="evaluasi" hidden>
+        <div class="eval-head">
+          <div class="titles">
+            <h2 class="h1" style="font-size:22px">Input Evaluasi Atlet</h2>
+            <p class="sub">Penilaian performa latihan &amp; pertandingan</p>
+          </div>
+          <span class="badge badge-success" id="avg-badge">Rata: 8.8</span>
+        </div>
+
+        <div class="card eval-card">
+          <div class="field">
+            <label class="label" for="ev-athlete">Pilih Atlet</label>
+            <select class="select" id="ev-athlete"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="ev-session">Sesi / Pertandingan</label>
+            <select class="select" id="ev-session">
+              <option>Latihan Teknik &amp; Serve (30 Nov 2026)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card eval-card">
+          <h2 class="h2">Aspek Penilaian (1.0 – 10.0)</h2>
+          <div class="aspect">
+            <div class="stack" style="gap:0"><span class="h3">Teknik (Spike &amp; Serve)</span><span class="sub">Akurasi dan eksekusi bola</span></div>
+            <div class="stepper"><button type="button" class="step-btn" data-step="teknik" data-d="-1" aria-label="Kurangi nilai teknik">-</button><span class="step-val" id="v-teknik">8.8</span><button type="button" class="step-btn" data-step="teknik" data-d="1" aria-label="Tambah nilai teknik">+</button></div>
+          </div>
+          <div class="aspect">
+            <div class="stack" style="gap:0"><span class="h3">Fisik &amp; Stamina</span><span class="sub">Daya tahan &amp; lompatan vertikal</span></div>
+            <div class="stepper"><button type="button" class="step-btn" data-step="fisik" data-d="-1" aria-label="Kurangi nilai fisik">-</button><span class="step-val" id="v-fisik">8.5</span><button type="button" class="step-btn" data-step="fisik" data-d="1" aria-label="Tambah nilai fisik">+</button></div>
+          </div>
+          <div class="aspect">
+            <div class="stack" style="gap:0"><span class="h3">Disiplin &amp; Kerja Tim</span><span class="sub">Komunikasi lapangan &amp; ketepatan</span></div>
+            <div class="stepper"><button type="button" class="step-btn" data-step="disiplin" data-d="-1" aria-label="Kurangi nilai disiplin">-</button><span class="step-val" id="v-disiplin">9.0</span><button type="button" class="step-btn" data-step="disiplin" data-d="1" aria-label="Tambah nilai disiplin">+</button></div>
+          </div>
+        </div>
+
+        <div class="card eval-card">
+          <div class="field">
+            <label class="label" for="ev-note">Catatan Pelatih</label>
+            <textarea class="textarea" id="ev-note">Konsistensi jump serve meningkat signifikan; pertahankan timing blok di set ketiga.</textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="save-eval">Simpan Evaluasi</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pelatih-presensi.js"></script>
+</body>
+</html>

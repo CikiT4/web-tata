@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master Data Klub — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .master-main { gap: 24px; }
+    .club-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .club-card { padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .club-card.is-own { border-color: var(--navy); }
+    .club-card .name { font: 600 16px/22px var(--font-body); color: var(--text); }
+    .club-card.is-own .name { color: var(--navy); }
+    .role-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; align-items: center; }
+    .role-box b { font: 600 18px/24px var(--font-head); color: var(--navy); }
+    .list-item .left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .list-item .left > .icon { color: var(--muted); }
+    .price { font: 600 14px/20px var(--font-body); color: var(--navy); }
+    @media (min-width: 768px) { .master-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .master-main > .page-head { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body data-role="admin" data-page="master">
+  <main class="app-main master-main">
+    <div class="page-head">
+      <div class="titles">
+        <h1 class="h1">Master Data Klub</h1>
+        <p class="sub">Klub, cabang olahraga, role, akun &amp; venue</p>
+      </div>
+      <button type="button" class="btn-add" id="add-btn"><span class="icon" data-icon="add"></span>Tambah</button>
+    </div>
+
+    <section class="section" aria-labelledby="klub-title">
+      <h2 class="h2" id="klub-title">Klub &amp; Cabang Olahraga</h2>
+      <div class="club-grid" id="clubs"></div>
+    </section>
+
+    <section class="section" aria-labelledby="akun-title">
+      <div class="section-head"><h2 class="h2" id="akun-title">Akun &amp; Role Pengguna</h2><span class="label muted" id="acc-count"></span></div>
+      <div class="grid-stats-3" id="roles-summary"></div>
+      <div class="list" id="users"></div>
+    </section>
+
+    <section class="section" aria-labelledby="venue-title">
+      <h2 class="h2" id="venue-title">Venue &amp; Jenis Iuran</h2>
+      <div class="list" id="venues"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var G = window.GV;
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function $(id) { return document.getElementById(id); }
+      function rp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+      var RL = { admin: 'Admin', pelatih: 'Pelatih', atlet: 'Atlet' };
+      var FREQ = { mingguan: 'Mingguan', bulanan: 'Bulanan', sekali: 'Sekali bayar' };
+      function render() {
+        var d = G.API.data();
+        if (!d) return;
+        $('clubs').innerHTML = d.clubs.map(function (c) {
+          return '<article class="card club-card' + (c.isOwn ? ' is-own' : '') + '"><div class="row-between"><span class="name">' + esc(c.clubName) + '</span><span class="badge' + (c.isOwn ? ' badge-success' : '') + '">' + (c.isOwn ? 'Aktif' : 'Mitra') + '</span></div><p class="sub">' + esc(c.sportName) + ' • ' + c.teamCount + ' tim</p></article>';
+        }).join('') || '<p class="sub">Belum ada klub.</p>';
+        var rc = d.roleCounts || {};
+        $('acc-count').textContent = d.users.length + ' Akun';
+        $('roles-summary').innerHTML = ['admin', 'pelatih', 'atlet'].map(function (r) {
+          return '<div class="role-box"><b>' + (rc[r] || 0) + '</b><span class="label">' + RL[r] + '</span></div>';
+        }).join('');
+        $('users').innerHTML = d.users.map(function (u) {
+          return '<div class="list-item"><div class="stack" style="gap:4px"><span class="title">' + esc(u.name) + '</span><span class="meta">' + esc(u.email) + ' • ' + esc(RL[u.role] || u.role) + (u.clubName ? ' • ' + esc(u.clubName) : '') + '</span></div><span class="badge ' + (u.active ? 'badge-success' : '') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></div>';
+        }).join('') || '<div class="list-item"><span class="meta">Belum ada akun.</span></div>';
+        var h = d.venues.map(function (v) {
+          return '<a class="list-item" href="admin-jadwal.html"><div class="left"><span class="icon" data-icon="location_on"></span><div class="stack" style="gap:0"><span class="title">' + esc(v.name) + '</span><span class="meta">' + esc(v.type === 'outdoor' ? 'Outdoor' : 'Indoor') + (v.address ? ' • ' + esc(v.address) : '') + '</span></div></div>' + (v.rentPrice ? '<span class="price">' + rp(v.rentPrice) + '</span>' : '<span class="icon" data-icon="chevron_right"></span>') + '</a>';
+        }).join('');
+        h += d.duesTypes.map(function (t) {
+          return '<a class="list-item" href="admin-keuangan.html"><div class="left"><span class="icon" data-icon="payments"></span><div class="stack" style="gap:0"><span class="title">' + esc(t.name) + '</span><span class="meta">Jenis Iuran • ' + esc(FREQ[t.frequency] || t.frequency) + '</span></div></div><span class="price">' + rp(t.amount) + '</span></a>';
+        }).join('');
+        $('venues').innerHTML = h || '<div class="list-item"><span class="meta">Belum ada data.</span></div>';
+        if (G.UI && G.UI.refreshIcons) G.UI.refreshIcons();
+      }
+      render();
+
+      $('add-btn').addEventListener('click', function () {
+        G.UI.sheet({
+          title: 'Tambah Master Data',
+          html: '<div class="field"><label class="label" for="m-type">Jenis data</label><select class="select" id="m-type"><option value="venue">Venue</option><option value="dues">Jenis Iuran</option><option value="akun">Akun</option></select></div>' +
+                '<div class="field"><label class="label" for="m-name">Nama</label><input class="input" id="m-name"></div>' +
+                '<div class="field" id="f-amount" style="display:none"><label class="label" for="m-amount">Nominal (Rp)</label><input class="input" id="m-amount" type="number" min="0"></div>' +
+                '<div class="field" id="f-freq" style="display:none"><label class="label" for="m-freq">Frekuensi</label><select class="select" id="m-freq"><option value="bulanan">Bulanan</option><option value="mingguan">Mingguan</option><option value="sekali">Sekali bayar</option></select></div>' +
+                '<div class="field" id="f-vtype"><label class="label" for="m-vtype">Tipe venue</label><select class="select" id="m-vtype"><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option></select></div>' +
+                '<div class="field" id="f-addr"><label class="label" for="m-addr">Alamat</label><input class="input" id="m-addr"></div>' +
+                '<div class="field" id="f-rent"><label class="label" for="m-rent">Harga sewa (Rp)</label><input class="input" id="m-rent" type="number" min="0"></div>',
+          confirmLabel: 'Simpan',
+          onConfirm: function (s) {
+            var type = s.querySelector('#m-type').value;
+            var name = s.querySelector('#m-name').value.trim();
+            if (type === 'akun') { G.UI.toast('Akun dikelola langsung di database.'); return; }
+            if (!name) { G.UI.toast('Nama wajib diisi.'); return false; }
+            var r;
+            if (type === 'venue') {
+              r = G.API.post('/api/venues', { name: name, type: s.querySelector('#m-vtype').value, address: s.querySelector('#m-addr').value.trim(), rentPrice: Number(s.querySelector('#m-rent').value) || 0 });
+            } else {
+              var amt = Number(s.querySelector('#m-amount').value);
+              if (!amt || amt <= 0) { G.UI.toast('Nominal wajib diisi.'); return false; }
+              r = G.API.post('/api/dues-types', { name: name, amount: amt, frequency: s.querySelector('#m-freq').value });
+            }
+            if (!r.ok) { G.UI.toast(r.error); return false; }
+            G.API.data(true); render();
+            G.UI.toast('Data master disimpan.');
+          }
+        });
+        var sh = document.querySelector('#m-type');
+        if (sh) sh.addEventListener('change', function () {
+          var t = sh.value;
+          var show = function (id, on) { var e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
+          show('f-amount', t === 'dues'); show('f-freq', t === 'dues');
+          show('f-vtype', t === 'venue'); show('f-addr', t === 'venue'); show('f-rent', t === 'venue');
+          show('m-name', true);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

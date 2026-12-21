@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluasi &amp; Statistik — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin-jadwal.css">
+  <style>
+    .athlete-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .athlete-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar-no { min-width: 40px; height: 40px; padding: 0 8px; border-radius: 9999px; background: var(--surface-3); color: var(--navy); display: grid; place-items: center; font: 600 18px/24px var(--font-head); }
+    .athlete-stats { display: flex; gap: 8px; border-top: 1px solid var(--border); padding-top: 9px; }
+    .athlete-stats > div { flex: 1 1 0; display: flex; flex-direction: column; }
+    .athlete-stats b { font: 600 16px/22px var(--font-body); color: var(--text); }
+    .team-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .team-stats .val { font: 700 22px/28px var(--font-head); color: var(--navy); }
+    .team-stats .val.is-accent { color: var(--accent); }
+    @media (min-width: 768px) { .athlete-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  </style>
+</head>
+<body data-role="admin" data-page="atlet">
+  <main class="app-main">
+    <div class="page-head">
+      <div class="titles">
+        <h1 class="h1">Evaluasi &amp; Statistik</h1>
+        <p class="sub">Data atlet &amp; performa pertandingan</p>
+      </div>
+      <a class="btn-add" href="admin-jadwal.html" title="Lihat jadwal evaluasi"><span class="icon" data-icon="add"></span>Evaluasi</a>
+    </div>
+
+    <div class="chips filter-scroll" id="team-filter" role="group" aria-label="Pilih tim"></div>
+
+    <section class="team-stats" aria-label="Statistik tim">
+      <div class="card stat-mini"><span class="label">Rata-rata Nilai</span><span class="val" id="st-avg">-</span></div>
+      <div class="card stat-mini"><span class="label">Total Poin</span><span class="val is-accent" id="st-ace">-</span></div>
+      <div class="card stat-mini"><span class="label">Rating</span><span class="val" id="st-blk">-</span></div>
+    </section>
+
+    <section class="stack" aria-labelledby="list-title">
+      <h2 class="h2" id="list-title">Daftar Atlet</h2>
+      <div class="stack athlete-list" id="athlete-list"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var G = window.GV;
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function $(id) { return document.getElementById(id); }
+      var d = G.API.data();
+      if (!d) { $('athlete-list').innerHTML = '<p class="sub" style="text-align:center;padding:24px 0">Data tidak bisa dimuat dari server.</p>'; return; }
+      var cur = d.teams.length ? d.teams[0].teamId : null;
+      function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
+      function latestEval(id) { // evaluations sudah urut terbaru dulu
+        for (var i = 0; i < d.evaluations.length; i++) if (d.evaluations[i].memberId === id) return d.evaluations[i];
+        return null;
+      }
+      function filters() {
+        $('team-filter').innerHTML = d.teams.map(function (t) {
+          return '<button type="button" class="pill-filter' + (t.teamId === cur ? ' is-active' : '') + '" data-team="' + t.teamId + '">' + esc(t.teamName) + '</button>';
+        }).join('');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-team]'), function (b) {
+          b.addEventListener('click', function () { cur = Number(b.getAttribute('data-team')); filters(); render(); });
+        });
+      }
+      function render() {
+        var team = d.teams.filter(function (t) { return t.teamId === cur; })[0];
+        if (!team) { $('athlete-list').innerHTML = '<p class="sub" style="text-align:center;padding:24px 0">Belum ada tim.</p>'; return; }
+        $('list-title').textContent = 'Daftar Atlet ' + team.teamName;
+        var ms = d.members.filter(function (m) { return m.teamId === cur; });
+        var scores = ms.map(function (m) { var e = latestEval(m.memberId); return e ? e.overall10 : null; }).filter(function (x) { return x != null; });
+        var avg = mean(scores), rts = mean(ms.map(function (m) { return m.rating; }).filter(function (x) { return x != null; }));
+        $('st-avg').textContent = avg == null ? '-' : avg.toFixed(1);
+        $('st-ace').textContent = ms.reduce(function (s, m) { return s + m.points; }, 0);
+        $('st-blk').textContent = rts == null ? '-' : rts.toFixed(1);
+        $('athlete-list').innerHTML = ms.map(function (m) {
+          var e = latestEval(m.memberId);
+          var sc = e ? e.overall10.toFixed(1) : '-';
+          var tone = !e ? '' : e.overall10 >= 8 ? ' badge-success' : e.overall10 >= 7 ? ' badge-warning' : '';
+          return '<article class="card stack"><div class="athlete-head"><div class="athlete-id"><span class="avatar-no">' + esc(m.jersey != null ? ('0' + m.jersey).slice(-2) : '-') + '</span>' +
+            '<div class="stack" style="gap:4px"><h3 class="h3">' + esc(m.name) + '</h3><p class="sub">' + esc(m.position || '-') + (team.coachName ? ' • Pelatih ' + esc(team.coachName) : '') + '</p></div></div>' +
+            '<span class="badge' + tone + '">' + esc(sc) + ' / 10</span></div>' +
+            '<div class="athlete-stats"><div><span class="label">Hadir</span><b>' + (m.attendancePct == null ? '-' : Math.round(m.attendancePct) + '%') + '</b></div>' +
+            '<div><span class="label">Laga</span><b>' + m.matches + '</b></div><div><span class="label">Poin</span><b>' + m.points + '</b></div><div><span class="label">Assist</span><b>' + m.assists + '</b></div></div></article>';
+        }).join('') || '<p class="sub" style="text-align:center;padding:24px 0">Belum ada atlet di tim ini.</p>';
+      }
+      filters(); render();
+    })();
+  </script>
+</body>
+</html>

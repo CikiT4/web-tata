@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ringkasan Klub — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-role="admin" data-page="beranda" data-logout="on">
+  <main class="app-main">
+    <div class="page-head">
+      <div class="titles">
+        <h1 class="h1">Ringkasan Klub</h1>
+        <p class="sub" id="today"></p>
+      </div>
+      <a class="chip-outline" id="role-chip" href="admin-master.html" title="Kelola role di Master Data">-</a>
+    </div>
+
+    <section class="grid-stats" aria-label="Metrik utama klub">
+      <a class="card stat-card" href="admin-keuangan.html">
+        <div class="stat-head"><h2 class="label">Saldo Kas</h2><span class="icon" data-icon="account_balance_wallet"></span></div>
+        <div>
+          <p class="stat-value" id="v-saldo">-</p>
+          <p class="stat-note" id="n-saldo"></p>
+        </div>
+      </a>
+      <a class="card stat-card" href="admin-atlet.html">
+        <div class="stat-head"><h2 class="label">Atlet Aktif</h2><span class="icon" data-icon="groups"></span></div>
+        <div>
+          <p class="stat-value" id="v-atlet">-</p>
+          <p class="stat-note" id="n-atlet"></p>
+        </div>
+      </a>
+      <a class="card stat-card" href="admin-keuangan.html">
+        <div class="stat-head"><h2 class="label">Iuran Pending</h2><span class="icon" data-icon="receipt_long" style="color:var(--accent)"></span></div>
+        <div>
+          <p class="stat-value is-accent" id="v-iuran">-</p>
+          <p class="stat-note" id="n-iuran"></p>
+        </div>
+      </a>
+      <a class="card stat-card" href="admin-jadwal.html">
+        <div class="stat-head"><h2 class="label">Presensi Latihan</h2><span class="icon" data-icon="check_circle"></span></div>
+        <div>
+          <p class="stat-value" id="v-presensi">-</p>
+          <p class="stat-note">Rata-rata seluruh atlet</p>
+        </div>
+      </a>
+    </section>
+
+    <section class="section" aria-labelledby="jadwal-title">
+      <div class="section-head">
+        <h2 class="h2" id="jadwal-title">Jadwal Terdekat</h2>
+        <a class="link-accent" href="admin-jadwal.html">Lihat Semua</a>
+      </div>
+      <div id="next-schedule"></div>
+    </section>
+
+    <section class="section" aria-labelledby="info-title">
+      <div class="section-head">
+        <h2 class="h2" id="info-title">Pengumuman Klub</h2>
+        <button type="button" class="link-navy" id="new-info">+ Buat Info</button>
+      </div>
+      <div id="announcement"></div>
+    </section>
+
+    <section class="section" aria-labelledby="aktivitas-title">
+      <h2 class="h2" id="aktivitas-title">Aktivitas Terbaru</h2>
+      <div class="list" id="activity"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var G = window.GV;
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function $(id) { return document.getElementById(id); }
+      function rp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+      function rpShort(n) {
+        var a = Math.abs(n);
+        if (a >= 1e6) return (n < 0 ? '-' : '') + 'Rp ' + (a / 1e6).toFixed(2).replace('.', ',').replace(/0$/, '').replace(/,0$/, '') + ' jt';
+        return rp(n);
+      }
+      var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      function dmy(d) { var p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+      var DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      var MONF = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      var now = new Date();
+      $('today').textContent = DAYS[now.getDay()] + ', ' + now.getDate() + ' ' + MONF[now.getMonth()] + ' ' + now.getFullYear();
+      var todayStr = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+
+      function render() {
+        var d = G.API.data();
+        if (!d) { $('v-saldo').textContent = '-'; $('next-schedule').innerHTML = '<p class="sub">Data tidak bisa dimuat dari server.</p>'; return; }
+        var rc = d.roleCounts || {};
+        var roles = ['admin', 'pelatih', 'atlet'].filter(function (r) { return rc[r] > 0; }).length;
+        $('role-chip').textContent = roles + ' Role Aktif';
+
+        // saldo
+        if (d.saldo) {
+          $('v-saldo').textContent = rpShort(d.saldo.balance);
+          $('n-saldo').textContent = 'Masuk ' + rpShort(d.saldo.in) + ' • Keluar ' + rpShort(d.saldo.out);
+        } else { $('v-saldo').textContent = '-'; }
+
+        // atlet aktif
+        var active = d.members.filter(function (m) { return m.status === 'aktif'; });
+        var coaches = {}; d.teams.forEach(function (t) { if (t.coachId) coaches[t.coachId] = 1; });
+        $('v-atlet').textContent = active.length + ' Atlet';
+        $('n-atlet').textContent = d.teams.length + ' tim • ' + Object.keys(coaches).length + ' pelatih';
+
+        // iuran pending
+        var open = d.bills.filter(function (b) { return b.uiStatus !== 'paid'; });
+        var rem = open.reduce(function (s, b) { return s + b.remaining; }, 0);
+        $('v-iuran').textContent = open.length + ' Tagihan';
+        $('n-iuran').textContent = rp(rem) + ' total';
+
+        // presensi
+        var ps = d.members.filter(function (m) { return m.attendancePct != null; });
+        $('v-presensi').textContent = ps.length ? Math.round(ps.reduce(function (s, m) { return s + m.attendancePct; }, 0) / ps.length) + '%' : '-';
+
+        // jadwal terdekat
+        var ev = [];
+        d.sessions.forEach(function (x) { ev.push({ date: x.date, time: x.start, title: x.topic || 'Latihan', team: x.teamName, where: x.venueName, who: x.coachName ? 'Pelatih ' + x.coachName : '' }); });
+        d.matches.forEach(function (x) { if (x.status !== 'selesai') ev.push({ date: x.date, time: x.time, title: 'Pertandingan vs ' + x.opponent, team: x.teamName, where: x.venueName, who: '' }); });
+        var up = ev.filter(function (e) { return e.date >= todayStr; }).sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')); });
+        var nx = up[0];
+        if (nx) {
+          var lbl = (nx.date === todayStr ? 'Hari Ini' : dmy(nx.date)) + (nx.time ? ' • ' + nx.time.replace(':', '.') + ' WIB' : '');
+          var meta = [nx.where, nx.who].filter(Boolean).join(' • ');
+          $('next-schedule').innerHTML = '<a class="card stack" style="gap:8px" href="admin-jadwal.html"><div class="row-between"><span class="badge badge-warning">' + esc(lbl) + '</span><span class="icon" data-icon="chevron_right"></span></div>' +
+            '<div class="stack" style="gap:4px"><h3 class="h3">' + esc(nx.title) + ' — ' + esc(nx.team) + '</h3><p class="sub">' + esc(meta) + '</p></div></a>';
+        } else {
+          $('next-schedule').innerHTML = '<div class="card"><p class="sub">Belum ada jadwal mendatang.</p></div>';
+        }
+
+        // pengumuman
+        var an = d.announcements[0];
+        $('announcement').innerHTML = an ?
+          '<article class="card card-info row" style="align-items:flex-start"><span class="icon-tile"><span class="icon" data-icon="campaign"></span></span><div class="stack" style="gap:4px"><h3 class="h3">' + esc(an.title) + '</h3><p class="sub">' + esc(an.content) + '</p><p class="sub" style="font-size:12px">' + esc(an.createdAt) + (an.author ? ' • ' + esc(an.author) : '') + '</p></div></article>' :
+          '<div class="card"><p class="sub">Belum ada pengumuman.</p></div>';
+
+        // aktivitas
+        var acts = [];
+        d.bills.forEach(function (b) { b.payments.forEach(function (p) {
+          acts.push({ date: p.date, href: 'admin-keuangan.html', title: p.pending ? 'Pembayaran menunggu verifikasi' : 'Pembayaran diterima', meta: b.memberName + ' • ' + b.duesName + ' ' + rp(p.amount) });
+        }); });
+        d.evaluations.forEach(function (e) { acts.push({ date: e.date, href: 'admin-atlet.html', title: 'Evaluasi atlet', meta: e.memberName + ' • ' + e.coachName + ' • ' + e.overall10.toFixed(1) + '/10' }); });
+        d.sessions.forEach(function (x) { if (x.date <= todayStr) acts.push({ date: x.date, href: 'admin-jadwal.html', title: 'Latihan terlaksana', meta: (x.topic || 'Latihan') + ' • ' + x.teamName }); });
+        acts.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        $('activity').innerHTML = acts.slice(0, 5).map(function (a) {
+          return '<a class="list-item" href="' + a.href + '"><div class="stack" style="gap:4px"><span class="title">' + esc(a.title) + '</span><span class="meta">' + esc(a.meta) + '</span></div><span class="mono muted" style="font-size:12px;line-height:16px">' + esc(dmy(a.date)) + '</span></a>';
+        }).join('') || '<div class="list-item"><span class="meta">Belum ada aktivitas.</span></div>';
+        if (G.UI && G.UI.refreshIcons) G.UI.refreshIcons();
+      }
+      render();
+
+      $('new-info').addEventListener('click', function () {
+        G.UI.sheet({
+          title: 'Buat Pengumuman',
+          html: '<div class="field"><label class="label" for="a-title">Judul</label><input class="input" id="a-title" value=""></div>' +
+                '<div class="field"><label class="label" for="a-body">Isi pengumuman</label><textarea class="textarea" id="a-body"></textarea></div>',
+          confirmLabel: 'Terbitkan',
+          onConfirm: function (s) {
+            var t = s.querySelector('#a-title').value.trim();
+            var b = s.querySelector('#a-body').value.trim();
+            if (!t || !b) { G.UI.toast('Judul dan isi pengumuman wajib diisi.'); return false; }
+            var r = G.API.post('/api/announcements', { title: t, content: b });
+            if (!r.ok) { G.UI.toast(r.error); return false; }
+            G.API.data(true); render();
+            G.UI.toast('Pengumuman diterbitkan.');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

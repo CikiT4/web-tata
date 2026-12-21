@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda Atlet — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/atlet-beranda.css">
+</head>
+<body data-role="atlet" data-page="beranda" data-logout="on">
+  <main class="app-main">
+    <article class="identity-card" aria-label="Kartu identitas atlet">
+      <div class="identity-head">
+        <span class="identity-number" id="id-num" aria-hidden="true">--</span>
+        <div class="identity-names">
+          <h1 class="h1" id="id-name"></h1>
+          <p class="identity-role" id="id-role"></p>
+        </div>
+      </div>
+      <dl class="identity-stats">
+        <div><dt>Kehadiran</dt><dd id="id-hadir">-</dd></div>
+        <div><dt>Evaluasi</dt><dd id="id-eval">-</dd></div>
+        <div><dt>Iuran</dt><dd id="id-iuran">-</dd></div>
+      </dl>
+    </article>
+
+    <section class="section" aria-labelledby="jadwal-title">
+      <h2 class="h2" id="jadwal-title">Jadwal Kamu</h2>
+      <div class="schedule-list" id="schedule"></div>
+    </section>
+
+    <section class="section" aria-labelledby="tagihan-title">
+      <div class="section-head">
+        <h2 class="h2" id="tagihan-title">Tagihan Aktif</h2>
+        <a class="link-accent" href="atlet-tagihan.html">Lihat Semua</a>
+      </div>
+      <a class="card row-between" id="dues-card" href="atlet-tagihan.html">
+        <div class="stack" style="gap:4px">
+          <h3 class="h3" id="dues-title">-</h3>
+          <p class="sub" id="dues-note">-</p>
+        </div>
+        <span class="badge badge-warning" id="dues-badge">Belum Bayar</span>
+      </a>
+    </section>
+
+    <section class="section" aria-labelledby="info-title">
+      <h2 class="h2" id="info-title">Pengumuman Klub</h2>
+      <article class="card card-info row" style="align-items:flex-start">
+        <span class="icon-tile"><span class="icon" data-icon="campaign"></span></span>
+        <div class="stack" style="gap:4px">
+          <h3 class="h3" id="ann-title">Belum ada pengumuman</h3>
+          <p class="sub" id="ann-body"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/bills.js"></script>
+  <script src="js/atlet-beranda.js"></script>
+</body>
+</html>

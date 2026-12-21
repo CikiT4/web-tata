@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapor Saya — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/atlet-rapor.css">
+</head>
+<body data-role="atlet" data-page="iuran" data-header="back" data-title="Rapor Saya" data-back="atlet-iuran-rapor.html?tab=rapor" data-chip="Nov 2026">
+  <main class="app-main">
+    <article class="score-hero" aria-label="Skor evaluasi keseluruhan">
+      <div class="score-text">
+        <p class="score-label">Skor Evaluasi Keseluruhan</p>
+        <p class="score-value" id="r-overall">-</p>
+        <p class="score-note" id="r-coach">Belum ada evaluasi</p>
+      </div>
+      <span class="score-icon"><span class="icon icon-bold" data-icon="emoji_events"></span></span>
+    </article>
+
+    <section class="section" aria-labelledby="rincian-title">
+      <h2 class="h2" id="rincian-title">Rincian Penilaian Pelatih</h2>
+      <div class="grid-stats-3 aspects">
+        <article class="card stat-mini"><p class="label">Teknik</p><p class="aspect-value" id="r-teknik">-</p></article>
+        <article class="card stat-mini"><p class="label">Fisik</p><p class="aspect-value" id="r-fisik">-</p></article>
+        <article class="card stat-mini"><p class="label">Disiplin</p><p class="aspect-value" id="r-disiplin">-</p></article>
+      </div>
+      <article class="card card-info stack" style="gap:4px">
+        <p class="label">Catatan Pelatih</p>
+        <p class="note-text" id="r-catatan">Belum ada catatan.</p>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="stat-title">
+      <h2 class="h2" id="stat-title">Statistik Pertandingan</h2>
+      <dl class="card match-stats">
+        <div><dt class="label">Pertandingan</dt><dd id="s-matches">-</dd></div>
+        <div><dt class="label">Total Poin</dt><dd class="is-navy" id="s-points">-</dd></div>
+        <div><dt class="label">Assist</dt><dd class="is-accent" id="s-assist">-</dd></div>
+        <div><dt class="label">Kartu Kuning</dt><dd id="s-yellow">-</dd></div>
+        <div><dt class="label">Kartu Merah</dt><dd id="s-red">-</dd></div>
+        <div><dt class="label">Rating</dt><dd class="is-navy" id="s-rating">-</dd></div>
+      </dl>
+    </section>
+
+    <section class="card row-between" aria-labelledby="hadir-title">
+      <div class="stack" style="gap:4px">
+        <h2 class="h3" id="hadir-title">Kehadiran Latihan</h2>
+        <p class="sub" id="hadir-sub">-</p>
+      </div>
+      <span class="badge badge-success" id="hadir-badge">-</span>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/atlet-rapor.js"></script>
+</body>
+</html>

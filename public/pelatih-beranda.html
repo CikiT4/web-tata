@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda Pelatih — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pelatih-beranda.css">
+</head>
+<body data-role="pelatih" data-page="beranda" data-logout="on">
+  <main class="app-main">
+    <div class="page-head">
+      <div class="titles">
+        <h1 class="h1" id="p-hello">Halo, Coach</h1>
+        <p class="sub" id="p-sub"></p>
+      </div>
+      <span class="chip-outline" id="p-count">- Atlet</span>
+    </div>
+
+    <article class="hero" aria-label="Sesi berikutnya">
+      <div class="hero-top">
+        <span class="hero-pill" id="s-pill">Sesi Berikutnya</span>
+        <span class="hero-time" id="s-time">-</span>
+      </div>
+      <div class="stack" style="gap:4px">
+        <h2 class="hero-title" id="s-title">Belum ada sesi</h2>
+        <p class="hero-sub" id="s-sub"></p>
+      </div>
+      <div class="hero-foot">
+        <a class="hero-cta" href="pelatih-presensi.html"><span class="icon" data-icon="checklist"></span>Mulai Presensi</a>
+      </div>
+    </article>
+
+    <section class="team-stats" aria-label="Kesiapan Tim">
+      <a class="card stat-mini" href="pelatih-presensi.html">
+        <h2 class="label">Kehadiran</h2>
+        <p class="stat-value" id="st-att">-</p>
+      </a>
+      <a class="card stat-mini" href="pelatih-presensi.html">
+        <h2 class="label">Rata Nilai</h2>
+        <p class="stat-value" id="st-avg">-</p>
+      </a>
+      <a class="card stat-mini" href="pelatih-presensi.html?tab=evaluasi">
+        <h2 class="label">Perlu Nilai</h2>
+        <p class="stat-value is-accent" id="st-need">-</p>
+      </a>
+    </section>
+
+    <div class="home-grid">
+      <section class="section" aria-labelledby="match-title">
+        <h2 class="h2" id="match-title">Pertandingan Terdekat</h2>
+        <article class="card">
+          <div class="match-head">
+            <div class="stack" style="gap:4px">
+              <h3 class="h3" id="m-title">Belum ada pertandingan</h3>
+              <p class="sub" id="m-sub"></p>
+            </div>
+            <span class="badge badge-warning" id="m-date"></span>
+          </div>
+          <p class="match-meta sub"><span class="icon" data-icon="schedule"></span><span id="m-time">-</span></p>
+        </article>
+      </section>
+
+      <section class="section" aria-labelledby="info-title">
+        <h2 class="h2" id="info-title">Info dari Admin</h2>
+        <article class="card card-info row" style="align-items:flex-start">
+          <span class="icon-tile"><span class="icon" data-icon="campaign"></span></span>
+          <div class="stack" style="gap:4px">
+            <h3 class="h3" id="a-title">Belum ada pengumuman</h3>
+            <p class="sub" id="a-text"></p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var G = window.GV, $ = function (i) { return document.getElementById(i); };
+      var d = G.API.data(), U = G.Auth.user();
+      if (!d || !U) return;
+      var today = new Date().toISOString().slice(0, 10);
+      $('p-hello').textContent = 'Halo, Coach ' + (U.name || '').split(' ')[0];
+      $('p-sub').textContent = 'Pelatih • ' + (U.teamName || d.club && d.club.name || '');
+      var mem = d.members || [];
+      $('p-count').textContent = mem.length + ' Atlet';
+      var ss = d.sessions.slice().sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
+      var s = ss.filter(function (x) { return x.date >= today; })[0] || ss[ss.length - 1];
+      if (s) {
+        $('s-pill').textContent = 'Sesi ' + (s.date >= today ? 'Berikutnya' : 'Terakhir') + ' • ' + s.date;
+        $('s-time').textContent = String(s.start).slice(0, 5) + ' WIB';
+        $('s-title').textContent = s.topic || 'Latihan';
+        $('s-sub').textContent = (s.venueName || '-') + ' • ' + s.teamName;
+      }
+      var ids = {}; mem.forEach(function (m) { ids[m.memberId] = 1; });
+      var att = d.attendances.filter(function (a) { return ids[a.memberId]; });
+      var hadir = att.filter(function (a) { return a.status === 'hadir'; }).length;
+      $('st-att').textContent = att.length ? Math.round(hadir * 100 / att.length) + '%' : '-';
+      var latest = {}; d.evaluations.forEach(function (e) { if (!latest[e.memberId]) latest[e.memberId] = e; });
+      var ks = Object.keys(latest);
+      $('st-avg').textContent = ks.length ? (ks.reduce(function (t, k) { return t + latest[k].overall10; }, 0) / ks.length).toFixed(1) : '-';
+      $('st-need').textContent = mem.filter(function (m) { return !latest[m.memberId]; }).length;
+      var ms = d.matches.filter(function (m) { return m.status === 'terjadwal'; }).sort(function (a, b) { return a.date.localeCompare(b.date); })[0];
+      if (ms) {
+        $('m-title').textContent = ms.teamName + ' vs ' + ms.opponent;
+        $('m-sub').textContent = [ms.type, ms.homeAway, ms.venueName].filter(Boolean).join(' • ');
+        $('m-date').textContent = ms.date;
+        $('m-time').textContent = String(ms.time).slice(0, 5) + ' WIB';
+      }
+      var a = d.announcements[0];
+      if (a) { $('a-title').textContent = a.title; $('a-text').textContent = a.content; }
+    })();
+  </script>
+</body>
+</html>

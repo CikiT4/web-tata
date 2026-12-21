@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semua Tagihan — Garuda Futsal Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Reddit+Sans:wght@400;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/finance.css">
+</head>
+<body data-role="atlet" data-page="iuran" data-header="back" data-title="Semua Tagihan" data-back="atlet-beranda.html" data-bell="off">
+  <main class="app-main">
+    <section class="summary-card" aria-label="Total belum bayar">
+      <div class="summary-row">
+        <div class="stack" style="gap:4px">
+          <span class="cap">Total Belum Bayar</span>
+          <span class="big" id="total">Rp 0</span>
+        </div>
+        <span class="badge" id="active-badge" style="background:var(--accent);color:#fff">0 Tagihan Aktif</span>
+      </div>
+    </section>
+
+    <div class="chips filter-scroll" role="group" aria-label="Filter status tagihan" id="filters">
+      <button type="button" class="pill-filter is-active" data-filter="all" id="f-all">Semua (0)</button>
+      <button type="button" class="pill-filter" data-filter="unpaid" id="f-unpaid">Belum Bayar (0)</button>
+      <button type="button" class="pill-filter" data-filter="paid" id="f-paid">Lunas (0)</button>
+    </div>
+
+    <div class="bill-list" id="bill-list"></div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/bills.js"></script>
+  <script src="js/atlet-tagihan.js"></script>
+</body>
+</html>
